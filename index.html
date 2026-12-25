@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0e130b" />
+<title>دفتر الألقاب — رواق الأفكار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#ece0c4;--paper:#e2cfa3;--paper2:#cfb680;
+  --brass:#a8894a;--brass-l:#c9a86a;--dark-red:#7a1f1f;--green:#25d366;
+  --ink:#1a1610;--ink2:#3d2f1c;--ink3:#5a4630;
+  --bg:#0e130b;--shadow:rgba(0,0,0,.7);
+  --card-bg:linear-gradient(135deg, var(--paper), var(--paper2));
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Amiri',serif;color:var(--ink);font-size:clamp(15px,2.5vw,16px);line-height:1.85;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(168,137,74,.10), transparent 45%),
+    radial-gradient(ellipse at 85% 10%, rgba(61,74,53,.15), transparent 40%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 1px, transparent 1px 4px),
+    var(--bg);
+  min-height:100vh;overflow-x:hidden;display:flex;flex-direction:column;
+}
+
+/* ─── Header ─── */
+.page-header{
+  padding:14px clamp(12px,4vw,32px);border-bottom:2px solid var(--brass);
+  background:linear-gradient(180deg, rgba(10,15,8,.98), rgba(18,24,17,.96));
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.4);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .seal{
+  display:inline-flex;width:46px;height:46px;align-items:center;justify-content:center;
+  border:2px solid var(--brass);color:var(--brass);border-radius:50% 50% 14px 14px;
+  font-family:'Amiri',serif;font-weight:700;font-size:.78rem;transform:rotate(-3deg);
+  box-shadow:0 0 14px rgba(168,137,74,.28),inset 0 0 8px rgba(0,0,0,.5);flex-shrink:0;
+}
+.brand-text h1{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;color:var(--cream);font-size:clamp(1.05rem,2.5vw,1.4rem);line-height:1.1;letter-spacing:1px}
+.brand-text .sub{font-family:'Special Elite',monospace;color:var(--brass-l);font-size:.68rem;letter-spacing:2px;direction:ltr}
+.page-nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.nav-btn{
+  padding:8px 14px;min-height:40px;border:2px solid var(--brass);color:var(--brass-l);
+  text-decoration:none;font-family:'Oswald',sans-serif;font-weight:500;font-size:.82rem;
+  letter-spacing:.5px;border-radius:4px;display:inline-flex;align-items:center;gap:6px;
+  transition:.2s;background:transparent;cursor:pointer;
+}
+.nav-btn:hover{background:rgba(168,137,74,.15);border-color:var(--brass-l);color:var(--cream)}
+.nav-btn.primary{background:var(--dark-red);color:var(--cream);border-color:#4a0f0f;font-weight:700}
+.nav-btn.primary:hover{background:#8e2424}
+.nav-btn.green{background:var(--green);color:#072a14;border-color:#0b3a22;font-weight:700}
+.nav-btn.green:hover{background:#20b358}
+.user-chip{
+  display:none;align-items:center;gap:8px;padding:5px 12px 5px 6px;
+  border:1px solid var(--brass);border-radius:30px;color:var(--cream);
+  font-family:'Oswald',sans-serif;font-size:.8rem;background:rgba(168,137,74,.1);
+}
+.user-chip img{width:30px;height:30px;border-radius:50%;border:1px solid var(--brass-l)}
+
+/* ─── Status banner ─── */
+.status-banner{
+  max-width:760px;margin:14px auto 0;padding:10px 18px;border-radius:6px;
+  display:flex;align-items:center;gap:10px;font-family:'Oswald',sans-serif;
+  font-size:.85rem;letter-spacing:.3px;border:1px solid;
+}
+.status-banner.open{color:#0b6b2e;background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.4)}
+.status-banner.closed{color:#e8a0a0;background:rgba(122,31,31,.15);border-color:rgba(122,31,31,.5)}
+.status-banner .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.status-banner.open .dot{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+.status-banner.closed .dot{background:#e05050;box-shadow:0 0 8px #e05050}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ─── Main ─── */
+.page-main{flex:1;max-width:760px;margin:0 auto;padding:clamp(20px,5vw,44px) clamp(16px,4vw,24px);width:100%}
+.hero-title{text-align:center;margin-bottom:8px;font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:clamp(1.7rem,5vw,2.6rem);color:var(--cream);line-height:1.2;text-shadow:0 2px 0 #000}
+.hero-sub{text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--brass-l);font-size:clamp(.95rem,2vw,1.1rem);margin-bottom:26px;padding-bottom:16px;border-bottom:1px dashed rgba(168,137,74,.35)}
+
+.paper{
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255,255,255,.14), transparent 22%),
+    repeating-linear-gradient(90deg, rgba(90,60,30,.05) 0 1px, transparent 1px 7px),
+    linear-gradient(135deg, var(--paper), var(--paper2));
+  border:2px solid #5c4526;
+  box-shadow:0 0 0 5px rgba(60,42,20,.22),0 18px 38px var(--shadow),inset 0 0 40px rgba(80,50,20,.15);
+  position:relative;border-radius:6px;
+}
+.paper::before{content:"";position:absolute;inset:8px;border:1px dashed rgba(70,48,22,.45);pointer-events:none;border-radius:2px}
+.panel{padding:clamp(24px,4vw,40px) clamp(20px,4vw,36px)}
+
+.view{display:none}
+.view.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ─── Auth ─── */
+.auth-box{text-align:center}
+.auth-box .big-icon{font-size:3rem;margin-bottom:6px}
+.auth-box h2{font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;font-size:clamp(1.4rem,4vw,1.8rem);margin-bottom:8px}
+.auth-box p{color:var(--ink2);font-style:italic;margin-bottom:22px}
+.google-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-height:52px;padding:12px 28px;border:2px solid #46321a;border-radius:4px;
+  background:#fff;color:#3d2f1c;font-family:'Oswald',sans-serif;font-weight:500;
+  font-size:1rem;cursor:pointer;transition:.2s;box-shadow:3px 3px 0 rgba(60,40,20,.4);
+}
+.google-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(60,40,20,.5)}
+.google-btn svg{width:22px;height:22px}
+.auth-note{margin-top:18px;font-size:.85rem;color:var(--ink3);font-style:italic}
+.admin-toggle{
+  margin-top:14px;background:none;border:none;color:var(--brass);cursor:pointer;
+  font-family:'Oswald',sans-serif;font-size:.78rem;letter-spacing:1px;
+  border-bottom:1px dashed var(--brass);padding-bottom:2px;
+}
+.admin-form{display:none;max-width:380px;margin:22px auto 0;text-align:right}
+.admin-form.show{display:block;animation:fadeIn .3s ease}
+.admin-form input{
+  width:100%;padding:12px 16px;margin-bottom:10px;border:2px solid #46321a;
+  background:rgba(255,255,255,.4);color:var(--ink);font-family:'Amiri',serif;
+  font-size:1rem;border-radius:4px;direction:ltr;
+}
+.admin-form input:focus{outline:none;border-color:var(--dark-red);background:rgba(255,255,255,.65)}
+.btn{
+  padding:11px 24px;min-height:48px;border:2px solid #4a0f0f;background:var(--dark-red);
+  color:var(--cream);font-family:'Oswald',sans-serif;font-weight:700;font-size:.92rem;
+  letter-spacing:1px;border-radius:4px;cursor:pointer;transition:.2s;
+}
+.btn:hover{background:#8e2424;transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(60,40,20,.4)}
+.btn.dark{background:#1a2216;border-color:#0a0f08}
+.btn.dark:hover{background:#2a3624}
+.btn.brass{background:var(--brass);color:#1a1408;border-color:#6b4f2a}
+.btn.brass:hover{background:var(--brass-l)}
+.btn.wa{background:var(--green);color:#072a14;border-color:#0b3a22}
+.btn.wa:hover{background:#20b358}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.small{padding:6px 14px;min-height:36px;font-size:.8rem}
+.form-error{
+  margin-top:14px;padding:12px 16px;border:1px solid var(--dark-red);border-radius:4px;
+  background:rgba(122,31,31,.1);color:#5a1010;font-size:.9rem;display:none;text-align:center;
+}
+.form-error.show{display:block}
+.form-ok{
+  margin-top:14px;padding:12px 16px;border:1px solid #0b3a22;border-radius:4px;
+  background:rgba(37,211,102,.12);color:#0b5a28;font-size:.9rem;display:none;text-align:center;
+}
+.form-ok.show{display:block}
+
+/* ─── Nickname form ─── */
+.nick-form label{display:block;font-family:'Oswald',sans-serif;font-weight:500;color:#241a0d;font-size:.95rem;margin:14px 0 6px;letter-spacing:.3px}
+.nick-form input,.nick-form textarea{
+  width:100%;padding:12px 16px;border:2px solid #46321a;background:rgba(255,255,255,.4);
+  color:var(--ink);font-family:'Amiri',serif;font-size:1.05rem;border-radius:4px;transition:.2s;
+}
+.nick-form textarea{min-height:90px;resize:vertical}
+.nick-form input:focus,.nick-form textarea:focus{outline:none;border-color:var(--dark-red);background:rgba(255,255,255,.65)}
+.hint{font-size:.8rem;color:var(--ink3);font-style:italic;margin-top:5px}
+
+/* similarity warning */
+.sim-warning{
+  display:none;margin-top:16px;padding:16px 18px;border:2px dashed var(--dark-red);
+  border-radius:6px;background:rgba(122,31,31,.08);
+}
+.sim-warning.show{display:block;animation:fadeIn .3s ease}
+.sim-warning h4{font-family:'Oswald',sans-serif;color:var(--dark-red);font-size:.95rem;margin-bottom:8px}
+.sim-warning .sim-item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,.35);
+  border-radius:4px;font-size:.95rem;border:1px solid rgba(122,31,31,.25);
+}
+.sim-warning .sim-pct{font-family:'Special Elite',monospace;color:var(--dark-red);font-size:.8rem;direction:ltr}
+.sim-warning .sim-item strike{color:var(--ink3)}
+
+/* ─── Profile ─── */
+.profile-head{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.profile-head img{width:64px;height:64px;border-radius:50%;border:3px solid var(--brass);box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.profile-head .p-nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:clamp(1.3rem,4vw,1.7rem);color:#241a0d;line-height:1.2}
+.profile-head .p-email{font-family:'Special Elite',monospace;font-size:.72rem;color:var(--ink3);direction:ltr;display:block;margin-top:2px}
+.badge{display:inline-block;padding:2px 10px;border-radius:3px;font-family:'Oswald',sans-serif;font-size:.72rem;letter-spacing:1px;margin-inline-start:8px;vertical-align:middle}
+.badge.admin{background:var(--dark-red);color:var(--cream)}
+.badge.member{background:var(--brass);color:#1a1408}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.meta-cell{padding:12px;text-align:center;border:1px dashed rgba(90,60,30,.5);background:rgba(255,255,255,.06);border-radius:6px}
+.meta-cell .v{font-family:'Oswald',sans-serif;font-weight:700;font-size:1.15rem;color:var(--dark-red);line-height:1.2}
+.meta-cell .k{font-family:'Special Elite',monospace;font-size:.62rem;letter-spacing:1.5px;color:var(--ink3);direction:ltr;margin-top:3px}
+.p-note{font-style:italic;color:var(--ink2);padding:12px 16px;background:rgba(122,31,31,.07);border-right:3px solid var(--dark-red);margin-bottom:18px;font-size:.95rem}
+.actions-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* dialogs list */
+.dialog-item{
+  padding:14px 16px;margin-bottom:10px;background:rgba(255,255,255,.3);
+  border:1px solid rgba(90,60,30,.3);border-radius:6px;
+}
+.dialog-item h4{font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;font-size:1.1rem;margin-bottom:4px}
+.dialog-item .d-meta{font-family:'Special Elite',monospace;font-size:.68rem;color:var(--dark-red);letter-spacing:1.5px;direction:ltr;margin-bottom:6px}
+.dialog-item p{font-size:.92rem;color:var(--ink2);font-style:italic}
+.empty-note{text-align:center;font-style:italic;color:var(--ink3);padding:18px;border:1px dashed rgba(90,60,30,.4);border-radius:6px}
+
+/* ─── Search ─── */
+.search-row{display:flex;gap:10px;flex-wrap:wrap;max-width:600px;margin:0 auto 18px}
+.search-row input{
+  flex:1;min-width:200px;padding:14px 18px;border:2px solid #46321a;
+  background:rgba(255,255,255,.35);color:var(--ink);font-family:'Amiri',serif;
+  font-size:1.05rem;border-radius:4px;transition:.2s;
+}
+.search-row input:focus{outline:none;border-color:var(--dark-red);background:rgba(255,255,255,.6)}
+.search-result{max-width:600px;margin:0 auto;min-height:20px;text-align:center}
+.found{padding:20px 22px;border:2px solid var(--brass);border-radius:6px;background:rgba(168,137,74,.08);margin-bottom:12px}
+.found .nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:1.5rem;color:#241a0d;margin-bottom:6px}
+.found .meta{font-family:'Special Elite',monospace;font-size:.75rem;color:var(--dark-red);letter-spacing:1.5px;margin-bottom:8px}
+.found .msg{font-style:italic;color:var(--ink2);font-size:.95rem;padding-top:10px;border-top:1px dashed rgba(90,60,30,.4);margin-top:10px}
+.not-found{padding:14px;font-style:italic;color:var(--ink3)}
+.error-box{padding:14px;border:1px solid var(--dark-red);border-radius:4px;background:rgba(122,31,31,.1);color:#5a1010;font-size:.9rem}
+
+/* ─── Admin ─── */
+.admin-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;justify-content:center}
+.admin-tab{
+  padding:8px 16px;min-height:40px;border:2px solid var(--brass);background:transparent;
+  color:var(--ink2);font-family:'Oswald',sans-serif;font-weight:500;font-size:.82rem;
+  border-radius:4px;cursor:pointer;transition:.2s;
+}
+.admin-tab.active{background:var(--dark-red);color:var(--cream);border-color:#4a0f0f;font-weight:700}
+.admin-tab:hover:not(.active){background:rgba(168,137,74,.15)}
+.admin-pane{display:none}
+.admin-pane.active{display:block;animation:fadeIn .3s ease}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px}
+.member-row{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;
+  background:rgba(255,255,255,.3);border:1px solid rgba(90,60,30,.3);border-radius:6px;flex-wrap:wrap;
+}
+.member-row img{width:40px;height:40px;border-radius:50%;border:1px solid var(--brass)}
+.member-row .m-info{flex:1;min-width:150px}
+.member-row .m-nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;color:#241a0d;font-size:1.05rem}
+.member-row .m-sub{font-family:'Special Elite',monospace;font-size:.65rem;color:var(--ink3);direction:ltr}
+.member-row .m-status{font-family:'Oswald',sans-serif;font-size:.7rem;letter-spacing:1px;padding:2px 8px;border-radius:3px}
+.m-status.active{background:rgba(37,211,102,.2);color:#0b6b2e}
+.m-status.left{background:rgba(168,137,74,.25);color:#6b4f2a}
+.m-status.banned{background:rgba(122,31,31,.2);color:var(--dark-red)}
+.m-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.dup-item{padding:12px 16px;margin-bottom:8px;background:rgba(122,31,31,.06);border:1px dashed rgba(122,31,31,.4);border-radius:6px}
+.dup-item .d-names{font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;font-size:1.05rem}
+.dup-item .d-pct{font-family:'Special Elite',monospace;color:var(--dark-red);font-size:.8rem;direction:ltr}
+
+.page-footer{
+  padding:20px clamp(12px,4vw,32px);text-align:center;border-top:1px solid rgba(168,137,74,.35);
+  color:var(--brass-l);font-family:'Special Elite',monospace;font-size:.72rem;letter-spacing:2px;direction:ltr;
+}
+.page-footer a{color:var(--brass-l);text-decoration:none;border-bottom:1px dashed var(--brass-l);padding-bottom:1px}
+.page-footer a:hover{color:var(--cream);border-bottom-color:var(--cream)}
+
+@media (max-width:520px){
+  .page-header{flex-direction:column;align-items:stretch;text-align:center}
+  .brand{justify-content:center}
+  .page-nav{justify-content:center}
+  .search-row{flex-direction:column}
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<header class="page-header">
+  <div class="brand">
+    <span class="seal">دفتر</span>
+    <div class="brand-text">
+      <h1>دفتر الألقاب</h1>
+      <div class="sub">NICKNAMES BOOK · RAWĀQ AL-AFKĀR</div>
+    </div>
+  </div>
+  <nav class="page-nav">
+    <button class="nav-btn" id="navSearch" type="button">ابحث عن لقب</button>
+    <button class="nav-btn primary" id="navAuth" type="button">سجّل لقبك</button>
+    <button class="nav-btn" id="navProfile" type="button" style="display:none">صفحتي</button>
+    <button class="nav-btn" id="navAdmin" type="button" style="display:none;color:var(--dark-red);border-color:var(--dark-red)">لوحة الإدارة</button>
+    <div class="user-chip" id="userChip">
+      <img id="chipAvatar" src="" alt="">
+      <span id="chipName"></span>
+    </div>
+    <button class="nav-btn" id="logoutBtn" type="button" style="display:none">خروج</button>
+  </nav>
+</header>
+
+<div class="status-banner open" id="statusBanner" style="max-width:calc(760px - 32px)">
+  <span class="dot"></span>
+  <span id="statusText">جاري تحميل حالة الرواق…</span>
+</div>
+
+<main class="page-main">
+
+  <!-- ═══ PUBLIC SEARCH ═══ -->
+  <section class="view active" id="view-search">
+    <h1 class="hero-title">ابحث عن لقبك</h1>
+    <p class="hero-sub">دفتر ألقاب رواق الأفكار — من سجّل، باقٍ في الذاكرة</p>
+    <div class="paper panel">
+      <p style="text-align:center;font-style:italic;color:var(--ink2);margin-bottom:20px">
+        لو كنت عضوًا في الرواق — قديمًا أو الآن — اكتب لقبك أو اسمك، والدفتر هيفكرك.
+      </p>
+      <div class="search-row">
+        <input type="search" id="searchInput" placeholder="اكتب اللقب أو الاسم…" />
+        <button class="btn" id="searchBtn" type="button">ابحث</button>
+      </div>
+      <div class="search-result" id="searchResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ═══ AUTH ═══ -->
+  <section class="view" id="view-auth">
+    <h1 class="hero-title">سجّل في الدفتر</h1>
+    <p class="hero-sub">لقب واحد يكفي… يبقى ولو قفل الرواق</p>
+    <div class="paper panel auth-box">
+      <div class="big-icon">📜</div>
+      <h2>سجّل دخولك بالجوجل</h2>
+      <p>بعد الدخول هتكتب لقبك مرة واحدة — ولو الرواق قفل تاني وافتُح من جديد، الدفتر هيفضل فاكرك.</p>
+      <button class="google-btn" id="googleBtn" type="button">
+        <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>
+        المتابعة بحساب Google
+      </button>
+      <p class="auth-note">لا نطلب إيميل ولا كلمة سر — جوجل بس. اللقب هو توقيعك في الدفتر.</p>
+      <button class="admin-toggle" id="adminToggle" type="button">دخول الإدارة ←</button>
+      <div class="admin-form" id="adminForm">
+        <input type="email" id="adminEmail" placeholder="admin@email.com" autocomplete="username">
+        <input type="password" id="adminPass" placeholder="كلمة السر" autocomplete="current-password">
+        <button class="btn dark block" id="adminLoginBtn" type="button">دخول الإدارة</button>
+      </div>
+      <div class="form-error" id="authError"></div>
+    </div>
+  </section>
+
+  <!-- ═══ NICKNAME FORM ═══ -->
+  <section class="view" id="view-nickname">
+    <h1 class="hero-title">اكتب لقبك</h1>
+    <p class="hero-sub">أول سطر في صفحتك بالدفتر</p>
+    <div class="paper panel nick-form">
+      <div class="profile-head" id="nickUserHead"></div>
+      <label for="nickInput">اللقب</label>
+      <input type="text" id="nickInput" maxlength="30" placeholder="مثال: صاحب الفكرة، ابن الرواق…">
+      <p class="hint">حروف عربية أو إنجليزية — ٢ لـ ٣٠ حرف. الدفتر بيتحقق من التشابه تلقائيًا.</p>
+
+      <div class="sim-warning" id="simWarning">
+        <h4>⚠️ لقبك متشابه مع ألقاب مسجلة (٧٠٪ فأكثر)</h4>
+        <div id="simList"></div>
+        <p style="font-size:.85rem;color:var(--ink2);margin:10px 0">لو أنت متأكد إن ده لقبك وده اختيارك، أكّد تحت.</p>
+        <button class="btn brass small" id="simConfirmBtn" type="button">متأكد — سجّل رغم التشابه</button>
+      </div>
+
+      <label for="noteInput">كلمة تُذكَر بها (اختياري)</label>
+      <textarea id="noteInput" maxlength="280" placeholder="جملة واحدة تفتكرك… بيت شعر، موقف، أو وعد."></textarea>
+      <p class="hint">هتظهر في نتيجة البحث العام — خليها تستحق.</p>
+
+      <div class="actions-row" style="margin-top:20px">
+        <button class="btn" id="saveNickBtn" type="button">سجّل لقبي في الدفتر</button>
+      </div>
+      <div class="form-error" id="nickError"></div>
+    </div>
+  </section>
+
+  <!-- ═══ PROFILE ═══ -->
+  <section class="view" id="view-profile">
+    <h1 class="hero-title">صفحتك في الدفتر</h1>
+    <p class="hero-sub">سجلك — حتى لو قفل الرواق</p>
+    <div class="paper panel" id="profilePanel"></div>
+
+    <div class="paper panel" style="margin-top:24px">
+      <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:14px">سجل الحوارات المفتوحة في الرواق</h3>
+      <div id="dialogsList"><div class="empty-note">جاري التحميل…</div></div>
+    </div>
+  </section>
+
+  <!-- ═══ ADMIN ═══ -->
+  <section class="view" id="view-admin">
+    <h1 class="hero-title">لوحة الإدارة</h1>
+    <p class="hero-sub">الدفتر بإيدك — الألقاب، الحوارات، وحالة الرواق</p>
+
+    <div class="stat-row" id="adminStats"></div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" data-pane="members" type="button">الأعضاء</button>
+      <button class="admin-tab" data-pane="dups" type="button">ألقاب متشابهة</button>
+      <button class="admin-tab" data-pane="dialogs" type="button">الحوارات</button>
+      <button class="admin-tab" data-pane="settings" type="button">حالة الرواق</button>
+    </div>
+
+    <div class="admin-pane active" id="pane-members">
+      <div class="paper panel">
+        <div class="search-row" style="margin-bottom:14px">
+          <input type="search" id="adminSearch" placeholder="ابحث في الأعضاء…">
+        </div>
+        <div id="membersList"><div class="empty-note">جاري التحميل…</div></div>
+      </div>
+    </div>
+
+    <div class="admin-pane" id="pane-dups">
+      <div class="paper panel">
+        <p style="font-style:italic;color:var(--ink2);margin-bottom:16px;font-size:.92rem">
+          مقارنة تلقائية بين كل الألقاب المسجلة — أي تشابه ٧٠٪ فأكثر بيظهر هنا، مع إمكانية دمج أو حذف فورًا.
+        </p>
+        <button class="btn brass" id="scanDupsBtn" type="button" style="margin-bottom:16px">افحص التشابه الآن</button>
+        <div id="dupsList"><div class="empty-note">اضغط «افحص التشابه الآن» لعرض الألقاب المتشابهة.</div></div>
+      </div>
+    </div>
+
+    <div class="admin-pane" id="pane-dialogs">
+      <div class="paper panel nick-form">
+        <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:4px">أضف حوارًا للسجل</h3>
+        <p class="hint" style="margin-bottom:12px">أي نقاش مهم اتفتح في الرواق يتسجل هنا — بيفضل حتى لو اتقفل.</p>
+        <label for="dlgTitle">عنوان الحوار</label>
+        <input type="text" id="dlgTitle" maxlength="80" placeholder="مثال: هل الشعر يُقرأ أم يُسمع؟">
+        <label for="dlgExcerpt">ملخص أو أول كلمة فيه</label>
+        <textarea id="dlgExcerpt" maxlength="400" placeholder="سطر أو سطرين يفتكروا النقاش…"></textarea>
+        <div class="actions-row" style="margin-top:16px">
+          <button class="btn" id="addDlgBtn" type="button">سجّل الحوار</button>
+        </div>
+        <div class="form-ok" id="dlgOk"></div>
+        <div class="form-error" id="dlgError"></div>
+      </div>
+      <div class="paper panel" style="margin-top:20px">
+        <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:14px">سجل الحوارات</h3>
+        <div id="adminDialogsList"><div class="empty-note">جاري التحميل…</div></div>
+      </div>
+    </div>
+
+    <div class="admin-pane" id="pane-settings">
+      <div class="paper panel">
+        <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:10px">حالة الرواق</h3>
+        <p style="font-style:italic;color:var(--ink2);margin-bottom:18px;font-size:.92rem">
+          لما تضغط «إغلاق الرواق»، البانر في كل الصفحات (وهنا والموقع الرئيسي) بيتحدث فورًا — والدفتر والعداد بيفضلوا شغالين.
+        </p>
+        <div class="actions-row">
+          <button class="btn wa" id="openRawaqBtn" type="button">افتح الرواق 🟢</button>
+          <button class="btn" id="closeRawaqBtn" type="button">اقفل الرواق 🔴</button>
+        </div>
+        <div class="form-ok" id="statusOk" style="margin-top:14px"></div>
+        <div style="margin-top:28px;padding-top:18px;border-top:1px dashed rgba(90,60,30,.4)">
+          <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:8px">إضافة عضو يدويًا</h3>
+          <p class="hint" style="margin-bottom:12px">لو حد مش عنده جوجل — سجّله إنت. نفس فحص التشابه بيشتغل.</p>
+          <div class="nick-form">
+            <label for="manualNick">اللقب</label>
+            <input type="text" id="manualNick" maxlength="30" placeholder="لقب العضو">
+            <label for="manualNote">كلمة تُذكَر بها (اختياري)</label>
+            <textarea id="manualNote" maxlength="280" placeholder="…"></textarea>
+            <div class="actions-row" style="margin-top:16px">
+              <button class="btn dark" id="manualAddBtn" type="button">سجّل العضو</button>
+            </div>
+            <div class="sim-warning" id="manualSimWarning">
+              <h4>⚠️ تشابه ٧٠٪ فأكثر</h4>
+              <div id="manualSimList"></div>
+              <button class="btn brass small" id="manualSimConfirm" type="button" style="margin-top:10px">تأكيد وإضافة</button>
+            </div>
+            <div class="form-error" id="manualError"></div>
+            <div class="form-ok" id="manualOk"></div>
+          </div>
+        </div>
+        <div style="margin-top:28px;padding-top:18px;border-top:1px dashed rgba(90,60,30,.4)">
+          <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:8px">حذف لقب من الدفتر</h3>
+          <p class="hint" style="margin-bottom:12px">⚠️ الحذف بيقلّل عداد الأعضاء في الموقع الرئيسي فورًا — الأفضل تغيير الحالة لـ«غادر».</p>
+          <div class="actions-row">
+            <button class="btn dark" id="adminEditNickBtn" type="button">تعديل لقبي</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="page-footer">
+  <a href="https://YOUR-USERNAME.github.io/rawaq/">← العودة إلى رواق الأفكار</a>
+  &nbsp;·&nbsp;
+  NICKNAMES BOOK · RAWĀQ AL-AFKĀR · 2024 — 2027
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+/* ═══════════ CONFIG ═══════════ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCn9Joe3O8-qlLF7eHnz-U0QE90JDuGbQY",
+  authDomain: "rewaq-403.firebaseapp.com",
+  projectId: "rewaq-403",
+  storageBucket: "rewaq-403.firebasestorage.app",
+  messagingSenderId: "911562225261",
+  appId: "1:911562225261:web:5598d7b81360c57d10b164",
+  measurementId: "G-VWPBW8SBP3"
+};
+
+/* 🔴 ضع إيميل/إيميلات الإدارة هنا — دخول الإيميل+باسورد مسموح لهم فقط */
+const ADMIN_EMAILS = ["admin@example.com"];
+
+const SIM_THRESHOLD = 0.70;
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ═══════════ Helpers ═══════════ */
+const $ = id => document.getElementById(id);
+function show(id){ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); $(id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+function toArabic(v){ return String(v).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+function fmtDate(ts){
+  if(!ts) return '—';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'});
+}
+function norm(s){
+  return (s||'').toLowerCase()
+    .replace(/[\u064B-\u0652\u0670]/g,'')   // تشكيل
+    .replace(/\u0640/g,'')                    // تطويل
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[^a-z0-9\u0621-\u064a\s]/g,'')
+    .replace(/\s+/g,' ').trim();
+}
+function levenshtein(a,b){
+  const m=a.length,n=b.length;
+  if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){
+    const cur=[i];
+    for(let j=1;j<=n;j++){
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    prev=cur;
+  }
+  return prev[n];
+}
+function similarity(a,b){
+  const x=norm(a), y=norm(b);
+  if(!x||!y) return 0;
+  if(x===y) return 1;
+  const dist=levenshtein(x,y);
+  return 1 - dist/Math.max(x.length,y.length);
+}
+function showErr(el,msg){ el.textContent=msg; el.classList.add('show'); }
+function hideErr(el){ el.classList.remove('show'); }
+function showOk(el,msg){ el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),4000); }
+
+/* ═══════════ State ═══════════ */
+let currentUser = null;
+let userDoc = null;
+let allNicknames = []; // {id, nickname, status}
+
+/* ═══════════ Rawaq status (live) ═══════════ */
+onSnapshot(doc(db,'meta','rawaq'), (snap)=>{
+  const data = snap.exists() ? snap.data() : {open:true};
+  const banner = $('statusBanner');
+  if(data.open){
+    banner.className='status-banner open';
+    $('statusText').textContent = 'الرواق مفتوح — المجلس يجلس والدفتر يُكتب.';
+  } else {
+    banner.className='status-banner closed';
+    $('statusText').textContent = 'الرواق مغلق حاليًا — الدفتر مفتوح، والألقاب محفوظة حتى نرجع.';
+  }
+}, ()=>{ $('statusText').textContent='تعذر تحميل حالة الرواق.'; });
+
+/* ═══════════ Nicknames cache (for similarity + search) ═══════════ */
+function refreshNicknameCache(){
+  return getDocs(collection(db,'names')).then(snap=>{
+    allNicknames = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  });
+}
+
+/* ═══════════ Public search ═══════════ */
+async function doSearch(){
+  const q = norm($('searchInput').value);
+  const box = $('searchResult');
+  if(!q){ box.innerHTML='<div class="not-found">اكتب لقبًا أو اسمًا أولًا…</div>'; return; }
+  box.innerHTML='<div class="not-found">جاري البحث في الدفتر…</div>';
+  try{
+    await refreshNicknameCache();
+    const qLower = q.toLowerCase();
+    const hits = allNicknames.filter(m=>{
+      const n = norm(m.nickname), disp = norm(m.displayName||'');
+      return n.includes(qLower) || disp.includes(qLower) || qLower.includes(n);
+    });
+    if(!hits.length){
+      box.innerHTML='<div class="not-found">اللقب ده مش مسجل في الدفتر (لحد الآن). لو لقبك — سجّله من زر «سجّل لقبك».</div>';
+      return;
+    }
+    box.innerHTML = hits.map(m=>`
+      <div class="found">
+        <div class="nick">${escapeHtml(m.nickname)}</div>
+        <div class="meta">MEMBER · ${escapeHtml(m.status==='left'?'GONE BUT REMEMBERED':'REGISTERED')} · ${fmtDate(m.joinedAt)}</div>
+        ${m.note?`<div class="msg">${escapeHtml(m.note)}</div>`:''}
+      </div>`).join('');
+  }catch(e){
+    box.innerHTML=`<div class="error-box">حصل خطأ في البحث: ${escapeHtml(e.message)}</div>`;
+  }
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+$('searchBtn').addEventListener('click',doSearch);
+$('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+
+/* ═══════════ Auth ═══════════ */
+$('googleBtn').addEventListener('click', async ()=>{
+  hideErr($('authError'));
+  try{
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  }catch(e){
+    if(e.code==='auth/popup-closed-by-user') return;
+    showErr($('authError'), e.code==='auth/unauthorized-domain'
+      ? 'الدومين ده مش مسجل في Firebase — أضفه من Authentication → Settings → Authorized domains.'
+      : 'فشل تسجيل الدخول: '+e.message);
+  }
+});
+
+$('adminToggle').addEventListener('click',()=> $('adminForm').classList.toggle('show'));
+
+$('adminLoginBtn').addEventListener('click', async ()=>{
+  hideErr($('authError'));
+  const email = $('adminEmail').value.trim(), pass = $('adminPass').value;
+  if(!ADMIN_EMAILS.includes(email.toLowerCase())){
+    showErr($('authError'),'دخول الإيميل والباسورد للإدارة فقط — الأعضاء بجوجل.');
+    return;
+  }
+  try{
+    await signInWithEmailAndPassword(auth, email, pass);
+  }catch(e){
+    showErr($('authError'),'بيانات الإدارة غير صحيحة.');
+  }
+});
+
+onAuthStateChanged(auth, async (user)=>{
+  currentUser = user;
+  $('userChip').style.display = user ? 'flex' : 'none';
+  $('logoutBtn').style.display = user ? 'inline-flex' : 'none';
+  if(user){
+    $('chipAvatar').src = user.photoURL || '';
+    $('chipName').textContent = user.displayName || user.email;
+    const snap = await getDoc(doc(db,'names',user.uid));
+    userDoc = snap.exists() ? snap.data() : null;
+    const isAdmin = userDoc?.role === 'admin' || ADMIN_EMAILS.includes((user.email||'').toLowerCase());
+    $('navAdmin').style.display = isAdmin ? 'inline-flex' : 'none';
+    if(userDoc){
+      await updateDoc(doc(db,'names',user.uid), { lastSeen: serverTimestamp() }).catch(()=>{});
+      renderProfile();
+      show('view-profile');
+    } else {
+      $('nickUserHead').innerHTML = `
+        <img src="${user.photoURL||''}" alt="">
+        <div><div class="p-nick">${escapeHtml(user.displayName||'عضو جديد')}</div>
+        <span class="p-email">${escapeHtml(user.email||'')}</span></div>`;
+      show('view-nickname');
+    }
+  } else {
+    $('navAdmin').style.display='none';
+    show('view-search');
+  }
+});
+
+$('logoutBtn').addEventListener('click',()=> signOut(auth));
+$('navSearch').addEventListener('click',()=> show('view-search'));
+$('navAuth').addEventListener('click',()=> currentUser ? show(userDoc?'view-profile':'view-nickname') : show('view-auth'));
+$('navProfile').addEventListener('click',()=>{ if(userDoc) renderProfile(); show(userDoc?'view-profile':(currentUser?'view-nickname':'view-auth')); });
+$('navAdmin').addEventListener('click',()=> show('view-admin'));
+
+/* ═══════════ Save nickname (with similarity guard) ═══════════ */
+let pendingSave = null;
+
+async function findSimilar(nick){
+  await refreshNicknameCache();
+  return allNicknames
+    .map(m => ({...m, sim: similarity(nick, m.nickname)}))
+    .filter(m => m.sim >= SIM_THRESHOLD && m.id !== currentUser?.uid)
+    .sort((a,b)=> b.sim - a.sim);
+}
+
+$('saveNickBtn').addEventListener('click', async ()=>{
+  hideErr($('nickError'));
+  $('simWarning').classList.remove('show');
+  const nick = $('nickInput').value.trim();
+  const note = $('noteInput').value.trim();
+  if(nick.length < 2){ showErr($('nickError'),'اللقب لازم يكون حرفين على الأقل.'); return; }
+  if(!currentUser){ showErr($('nickError'),'سجّل دخولك الأول.'); return; }
+
+  const similar = await findSimilar(nick);
+  if(similar.length){
+    $('simList').innerHTML = similar.map(m=>`
+      <div class="sim-item">
+        <span>«${escapeHtml(m.nickname)}» ${m.status==='left'?'(غادر)':''}</span>
+        <span class="sim-pct">${Math.round(m.sim*100)}% تشابه</span>
+      </div>`).join('');
+    $('simWarning').classList.add('show');
+    pendingSave = {nick, note};
+    return;
+  }
+  await commitNickname(nick, note);
+});
+
+$('simConfirmBtn').addEventListener('click', async ()=>{
+  if(!pendingSave) return;
+  await commitNickname(pendingSave.nick, pendingSave.note, true);
+});
+
+async function commitNickname(nick, note, forced=false){
+  const btn = $('saveNickBtn');
+  btn.disabled = true; btn.textContent='جاري الحفظ…';
+  try{
+    await setDoc(doc(db,'names',currentUser.uid), {
+      nickname: nick,
+      note: note || '',
+      email: currentUser.email || '',
+      displayName: currentUser.displayName || '',
+      photoURL: currentUser.photoURL || '',
+      joinedAt: serverTimestamp(),
+      lastSeen: serverTimestamp(),
+      role: ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase()) ? 'admin' : 'member',
+      status: 'active',
+      source: forced ? 'google-confirmed-similar' : 'google',
+      ...(userDoc?.role==='admin' ? {role:'admin'} : {})
+    });
+    userDoc = {nickname:nick, note};
+    renderProfile();
+    show('view-profile');
+  }catch(e){
+    showErr($('nickError'),'حصل خطأ في الحفظ: '+e.message);
+  }finally{
+    btn.disabled=false; btn.textContent='سجّل لقبي في الدفتر';
+  }
+}
+
+/* ═══════════ Profile ═══════════ */
+function renderProfile(){
+  if(!currentUser) return;
+  const isAdmin = ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase()) || userDoc?.role==='admin';
+  $('profilePanel').innerHTML = `
+    <div class="profile-head">
+      <img src="${currentUser.photoURL||''}" alt="">
+      <div>
+        <div class="p-nick">${escapeHtml(userDoc?.nickname||'…')}
+          <span class="badge ${isAdmin?'admin':'member'}">${isAdmin?'ADMIN':'MEMBER'}</span>
+        </div>
+        <span class="p-email">${escapeHtml(currentUser.email||'')}</span>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-cell"><div class="v">${toArabic(new Date().getFullYear())}</div><div class="k">SINCE / NOW</div></div>
+      <div class="meta-cell"><div class="v">${fmtDate(userDoc?.joinedAt)}</div><div class="k">JOINED</div></div>
+      <div class="meta-cell"><div class="v">${fmtDate(userDoc?.lastSeen)}</div><div class="k">LAST SEEN</div></div>
+    </div>
+    ${userDoc?.note?`<div class="p-note">«${escapeHtml(userDoc.note)}»</div>`:''}
+    <div class="actions-row">
+      <button class="btn dark" id="editNickBtn" type="button">عدّل اللقب أو الكلمة</button>
+    </div>`;
+  $('navProfile').style.display='inline-flex';
+  $('editNickBtn').addEventListener('click', ()=>{
+    $('nickInput').value = userDoc?.nickname||'';
+    $('noteInput').value = userDoc?.note||'';
+    $('nickUserHead').innerHTML = `
+      <img src="${currentUser.photoURL||''}" alt="">
+      <div><div class="p-nick">${escapeHtml(currentUser.displayName||'')}</div>
+      <span class="p-email">تعديل السجل</span></div>`;
+    show('view-nickname');
+  });
+  loadDialogs($('dialogsList'), false);
+}
+
+/* ═══════════ Dialogs ═══════════ */
+async function loadDialogs(container, adminMode){
+  try{
+    const snap = await getDocs(query(collection(db,'dialogs'), orderBy('createdAt','desc')));
+    if(!snap.size){ container.innerHTML='<div class="empty-note">لا حوارات مسجلة بعد — أول نقاش يُفتتح هيتسجل هنا.</div>'; return; }
+    container.innerHTML = snap.docs.map(d=>{
+      const x=d.data();
+      return `<div class="dialog-item">
+        <h4>${escapeHtml(x.title)}</h4>
+        <div class="d-meta">DIALOGUE · ${fmtDate(x.createdAt)}</div>
+        ${x.excerpt?`<p>${escapeHtml(x.excerpt)}</p>`:''}
+        ${adminMode?`<button class="btn small" style="margin-top:8px" onclick="window.__delDlg('${d.id}')" type="button">حذف</button>`:''}
+      </div>`;
+    }).join('');
+  }catch(e){
+    container.innerHTML='<div class="empty-note">تعذر تحميل الحوارات.</div>';
+  }
+}
+window.__delDlg = async (id)=>{
+  if(!confirm('تحذف الحوار ده من السجل؟')) return;
+  await deleteDoc(doc(db,'dialogs',id));
+  loadDialogs($('adminDialogsList'), true);
+};
+
+$('addDlgBtn').addEventListener('click', async ()=>{
+  hideErr($('dlgError'));
+  const title = $('dlgTitle').value.trim();
+  if(!title){ showErr($('dlgError'),'اكتب عنوان الحوار الأول.'); return; }
+  try{
+    await addDoc(collection(db,'dialogs'), {
+      title,
+      excerpt: $('dlgExcerpt').value.trim(),
+      by: currentUser?.email || 'admin',
+      createdAt: serverTimestamp()
+    });
+    $('dlgTitle').value=''; $('dlgExcerpt').value='';
+    showOk($('dlgOk'),'اتسجل الحوار في الدفتر ✅');
+    loadDialogs($('adminDialogsList'), true);
+  }catch(e){ showErr($('dlgError'),'خطأ: '+e.message); }
+});
+
+/* ═══════════ Admin ═══════════ */
+document.querySelectorAll('.admin-tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.admin-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.admin-pane').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    $('pane-'+t.dataset.pane).classList.add('active');
+  });
+});
+
+async function loadAdmin(){
+  await refreshNicknameCache();
+  const active = allNicknames.filter(m=>m.status!=='left'&&m.status!=='banned').length;
+  const gone = allNicknames.filter(m=>m.status==='left').length;
+  $('adminStats').innerHTML = `
+    <div class="meta-cell" style="background:var(--card-bg);border:2px solid #5c4526"><div class="v">${toArabic(allNicknames.length)}</div><div class="k">TOTAL IN BOOK</div></div>
+    <div class="meta-cell" style="background:var(--card-bg);border:2px solid #5c4526"><div class="v">${toArabic(active)}</div><div class="k">ACTIVE</div></div>
+    <div class="meta-cell" style="background:var(--card-bg);border:2px solid #5c4526"><div class="v">${toArabic(gone)}</div><div class="k">REMEMBERED</div></div>
+    <div class="meta-cell" style="background:var(--card-bg);border:2px solid #5c4526"><div class="v">${toArabic(allNicknames.filter(m=>m.source==='manual').length)}</div><div class="k">MANUAL</div></div>`;
+  renderMembers('');
+  loadDialogs($('adminDialogsList'), true);
+}
+function renderMembers(filter){
+  const f = norm(filter);
+  const list = allNicknames.filter(m=> !f || norm(m.nickname).includes(f) || norm(m.displayName||'').includes(f));
+  $('membersList').innerHTML = list.length ? list.map(m=>`
+    <div class="member-row">
+      <img src="${m.photoURL||''}" alt="">
+      <div class="m-info">
+        <div class="m-nick">${escapeHtml(m.nickname)}</div>
+        <div class="m-sub">${escapeHtml(m.email||m.displayName||'manual')} · ${fmtDate(m.joinedAt)}</div>
+      </div>
+      <span class="m-status ${m.status||'active'}">${(m.status||'active')==='active'?'مسجل':(m.status==='left'?'غادر':'محظور')}</span>
+      <div class="m-actions">
+        <button class="btn brass small" onclick="window.__cycleStatus('${m.id}','${m.status||'active'}')" type="button">تغيير الحالة</button>
+        <button class="btn dark small" onclick="window.__editM('${m.id}')" type="button">تعديل اللقب</button>
+        <button class="btn small" onclick="window.__delM('${m.id}')" type="button">حذف</button>
+      </div>
+    </div>`).join('') : '<div class="empty-note">لا نتائج.</div>';
+}
+$('adminSearch').addEventListener('input', e=> renderMembers(e.target.value));
+
+window.__cycleStatus = async (id, cur)=>{
+  const next = cur==='active' ? 'left' : 'active';
+  await updateDoc(doc(db,'names',id), {status: next});
+  loadAdmin();
+};
+window.__delM = async (id)=>{
+  if(!confirm('⚠️ الحذف هيقلل عداد الموقع الرئيسي فورًا. متأكد؟')) return;
+  await deleteDoc(doc(db,'names',id));
+  loadAdmin();
+};
+window.__editM = async (id)=>{
+  const m = allNicknames.find(x=>x.id===id);
+  const nn = prompt('اللقب الجديد:', m?.nickname||'');
+  if(!nn || nn.trim().length<2) return;
+  const sims = allNicknames.filter(x=>x.id!==id && similarity(nn, x.nickname)>=SIM_THRESHOLD);
+  if(sims.length && !confirm(`تشابه ${Math.round(Math.max(...sims.map(s=>similarity(nn,s.nickname)))*100)}٪ مع «${sims[0].nickname}» — أكّد؟`)) return;
+  await updateDoc(doc(db,'names',id), {nickname: nn.trim()});
+  loadAdmin();
+};
+
+/* duplicates scanner */
+$('scanDupsBtn').addEventListener('click', ()=>{
+  const pairs = [];
+  for(let i=0;i<allNicknames.length;i++)
+    for(let j=i+1;j<allNicknames.length;j++){
+      const sim = similarity(allNicknames[i].nickname, allNicknames[j].nickname);
+      if(sim >= SIM_THRESHOLD) pairs.push({a:allNicknames[i], b:allNicknames[j], sim});
+    }
+  pairs.sort((x,y)=>y.sim-x.sim);
+  $('dupsList').innerHTML = pairs.length ? pairs.map(p=>`
+    <div class="dup-item">
+      <div class="d-names">«${escapeHtml(p.a.nickname)}» ⇄ «${escapeHtml(p.b.nickname)}»</div>
+      <div class="d-pct">${Math.round(p.sim*100)}% SIMILAR</div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn small" onclick="window.__delM('${p.b.id}')" type="button">احتفظ بالأول — احذف التاني</button>
+        <button class="btn dark small" onclick="window.__editM('${p.b.id}')" type="button">غيّر التاني</button>
+      </div>
+    </div>`).join('') : '<div class="empty-note">✅ لا ألقاب متشابهة ٧٠٪ فأكثر — الدفتر نضيف.</div>';
+});
+
+/* settings: open/close rawaq */
+$('openRawaqBtn').addEventListener('click', async ()=>{
+  await setDoc(doc(db,'meta','rawaq'), {open:true, updatedAt:serverTimestamp(), by:currentUser?.email});
+  showOk($('statusOk'),'الرواق اتفتح — البانر اتحدث في كل الصفحات 🟢');
+});
+$('closeRawaqBtn').addEventListener('click', async ()=>{
+  await setDoc(doc(db,'meta','rawaq'), {open:false, closedAt:serverTimestamp(), by:currentUser?.email});
+  showOk($('statusOk'),'الرواق اتقفل — الدفتر والعداد شغالين 🔴');
+});
+
+/* manual member add (with similarity guard) */
+let pendingManual = null;
+$('manualAddBtn').addEventListener('click', async ()=>{
+  hideErr($('manualError')); $('manualSimWarning').classList.remove('show');
+  const nick = $('manualNick').value.trim();
+  if(nick.length<2){ showErr($('manualError'),'اللقب قصير جدًا.'); return; }
+  const sims = allNicknames.filter(m=>similarity(nick,m.nickname)>=SIM_THRESHOLD);
+  if(sims.length){
+    $('manualSimList').innerHTML = sims.map(m=>`
+      <div class="sim-item"><span>«${escapeHtml(m.nickname)}»</span>
+      <span class="sim-pct">${Math.round(similarity(nick,m.nickname)*100)}%</span></div>`).join('');
+    $('manualSimWarning').classList.add('show');
+    pendingManual = nick;
+    return;
+  }
+  await commitManual(nick);
+});
+$('manualSimConfirm').addEventListener('click', ()=>{ if(pendingManual) commitManual(pendingManual); });
+
+async function commitManual(nick){
+  try{
+    const ref = doc(collection(db,'names'));
+    await setDoc(ref, {
+      nickname: nick,
+      note: $('manualNote').value.trim(),
+      email: '', displayName:'', photoURL:'',
+      joinedAt: serverTimestamp(),
+      lastSeen: serverTimestamp(),
+      role: 'member', status: 'active', source: 'manual'
+    });
+    $('manualNick').value=''; $('manualNote').value='';
+    showOk($('manualOk'),'اتسجل العضو في الدفتر ✅ — والعداد اتحدّى');
+    loadAdmin();
+  }catch(e){ showErr($('manualError'),'خطأ: '+e.message); }
+}
+
+/* refresh admin when opened */
+$('navAdmin').addEventListener('click', loadAdmin);
+
+/* initial */
+refreshNicknameCache();
+</script>
+</body>
+</html>
