@@ -65,7 +65,7 @@ body{
 
 /* ─── Status banner ─── */
 .status-banner{
-  max-width:760px;margin:14px auto 0;padding:10px 18px;border-radius:6px;
+  max-width:min(760px, calc(100% - 24px));margin:14px auto 0;padding:10px 18px;border-radius:6px;
   display:flex;align-items:center;gap:10px;font-family:'Oswald',sans-serif;
   font-size:.85rem;letter-spacing:.3px;border:1px solid;
 }
@@ -171,6 +171,7 @@ body{
   display:flex;justify-content:space-between;align-items:center;gap:10px;
   padding:8px 10px;margin-bottom:6px;background:rgba(255,255,255,.35);
   border-radius:4px;font-size:.95rem;border:1px solid rgba(122,31,31,.25);
+  flex-wrap:wrap;
 }
 .sim-warning .sim-pct{font-family:'Special Elite',monospace;color:var(--dark-red);font-size:.8rem;direction:ltr}
 .sim-warning .sim-item strike{color:var(--ink3)}
@@ -186,7 +187,7 @@ body{
 .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
 .meta-cell{padding:12px;text-align:center;border:1px dashed rgba(90,60,30,.5);background:rgba(255,255,255,.06);border-radius:6px}
 .meta-cell .v{font-family:'Oswald',sans-serif;font-weight:700;font-size:1.15rem;color:var(--dark-red);line-height:1.2}
-.meta-cell .k{font-family:'Special Elite',monospace;font-size:.62rem;letter-spacing:1.5px;color:var(--ink3);direction:ltr;margin-top:3px}
+.meta-cell .k{font-family:'Special Elite',monospace;font-size:clamp(.65rem,1.5vw,.75rem);letter-spacing:1.5px;color:var(--ink3);direction:ltr;margin-top:3px}
 .p-note{font-style:italic;color:var(--ink2);padding:12px 16px;background:rgba(122,31,31,.07);border-right:3px solid var(--dark-red);margin-bottom:18px;font-size:.95rem}
 .actions-row{display:flex;gap:10px;flex-wrap:wrap}
 
@@ -195,8 +196,8 @@ body{
   padding:14px 16px;margin-bottom:10px;background:rgba(255,255,255,.3);
   border:1px solid rgba(90,60,30,.3);border-radius:6px;
 }
-.dialog-item h4{font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;font-size:1.1rem;margin-bottom:4px}
-.dialog-item .d-meta{font-family:'Special Elite',monospace;font-size:.68rem;color:var(--dark-red);letter-spacing:1.5px;direction:ltr;margin-bottom:6px}
+.dialog-item h4{font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;font-size:1.1rem;margin-bottom:4px;overflow-wrap:break-word;word-break:break-word}
+.dialog-item .d-meta{font-family:'Special Elite',monospace;font-size:clamp(.68rem,1.5vw,.72rem);color:var(--dark-red);letter-spacing:1.5px;direction:ltr;margin-bottom:6px}
 .dialog-item p{font-size:.92rem;color:var(--ink2);font-style:italic}
 .empty-note{text-align:center;font-style:italic;color:var(--ink3);padding:18px;border:1px dashed rgba(90,60,30,.4);border-radius:6px}
 
@@ -210,7 +211,7 @@ body{
 .search-row input:focus{outline:none;border-color:var(--dark-red);background:rgba(255,255,255,.6)}
 .search-result{max-width:600px;margin:0 auto;min-height:20px;text-align:center}
 .found{padding:20px 22px;border:2px solid var(--brass);border-radius:6px;background:rgba(168,137,74,.08);margin-bottom:12px}
-.found .nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:1.5rem;color:#241a0d;margin-bottom:6px}
+.found .nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:1.5rem;color:#241a0d;margin-bottom:6px;overflow-wrap:break-word;word-break:break-word}
 .found .meta{font-family:'Special Elite',monospace;font-size:.75rem;color:var(--dark-red);letter-spacing:1.5px;margin-bottom:8px}
 .found .msg{font-style:italic;color:var(--ink2);font-size:.95rem;padding-top:10px;border-top:1px dashed rgba(90,60,30,.4);margin-top:10px}
 .not-found{padding:14px;font-style:italic;color:var(--ink3)}
@@ -234,8 +235,8 @@ body{
 }
 .member-row img{width:40px;height:40px;border-radius:50%;border:1px solid var(--brass)}
 .member-row .m-info{flex:1;min-width:150px}
-.member-row .m-nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;color:#241a0d;font-size:1.05rem}
-.member-row .m-sub{font-family:'Special Elite',monospace;font-size:.65rem;color:var(--ink3);direction:ltr}
+.member-row .m-nick{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;color:#241a0d;font-size:1.05rem;overflow-wrap:break-word;word-break:break-word}
+.member-row .m-sub{font-family:'Special Elite',monospace;font-size:clamp(.68rem,1.5vw,.72rem);color:var(--ink3);direction:ltr}
 .member-row .m-status{font-family:'Oswald',sans-serif;font-size:.7rem;letter-spacing:1px;padding:2px 8px;border-radius:3px}
 .m-status.active{background:rgba(37,211,102,.2);color:#0b6b2e}
 .m-status.left{background:rgba(168,137,74,.25);color:#6b4f2a}
@@ -246,18 +247,61 @@ body{
 .dup-item .d-names{font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;font-size:1.05rem}
 .dup-item .d-pct{font-family:'Special Elite',monospace;color:var(--dark-red);font-size:.8rem;direction:ltr}
 
+/* ─── Footer ─── */
 .page-footer{
   padding:20px clamp(12px,4vw,32px);text-align:center;border-top:1px solid rgba(168,137,74,.35);
   color:var(--brass-l);font-family:'Special Elite',monospace;font-size:.72rem;letter-spacing:2px;direction:ltr;
 }
 .page-footer a{color:var(--brass-l);text-decoration:none;border-bottom:1px dashed var(--brass-l);padding-bottom:1px}
 .page-footer a:hover{color:var(--cream);border-bottom-color:var(--cream)}
+.page-footer .f-row{margin-bottom:6px}
+.page-footer .f-row:last-child{margin-bottom:0}
+.page-footer .f-founders{
+  margin-top:12px;padding-top:12px;
+  border-top:1px dashed rgba(168,137,74,.35);
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+}
+.page-footer .f-k{font-size:.62rem;letter-spacing:2.5px;color:var(--ink3)}
+.page-footer .f-brand{
+  font-family:'Oswald',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:2px;
+  color:var(--cream);border-bottom:1px solid var(--brass);
+  padding:3px 10px;background:rgba(168,137,74,.15);border-radius:3px;transition:.2s;
+}
+.page-footer .f-brand:hover{background:rgba(168,137,74,.32);color:#fff;border-bottom-color:var(--cream)}
+.page-footer .f-sub{font-size:.6rem;letter-spacing:1.5px;color:var(--brass)}
+
+/* ═══ MOBILE FIXES ═══ */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+
+@supports (padding:env(safe-area-inset-top)){
+  .page-header{padding-top:calc(14px + env(safe-area-inset-top))}
+  .page-footer{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+
+.found .nick,
+.profile-head .p-nick,
+.member-row .m-nick,
+.dialog-item h4,
+.hero-title,
+.p-note{overflow-wrap:break-word;word-break:break-word}
 
 @media (max-width:520px){
-  .page-header{flex-direction:column;align-items:stretch;text-align:center}
+  .page-header{flex-direction:column;align-items:stretch;text-align:center;padding:8px 10px}
   .brand{justify-content:center}
   .page-nav{justify-content:center}
   .search-row{flex-direction:column}
+  .brand .seal{width:36px;height:36px;font-size:.65rem}
+  .brand-text h1{font-size:.95rem}
+  .brand-text .sub{display:none}
+  .nav-btn{padding:6px 10px;min-height:36px;font-size:.74rem}
+  .user-chip{padding:3px 8px 3px 4px;font-size:.72rem}
+  .user-chip img{width:24px;height:24px}
+  .page-footer{padding:16px 12px;font-size:.65rem}
+  .page-footer .f-founders{gap:6px}
+  .page-footer .f-brand{font-size:.72rem;padding:2px 8px}
+  .page-footer .f-k{font-size:.58rem;letter-spacing:1.8px}
+  .page-footer .f-sub{font-size:.55rem}
 }
 </style>
 <base target="_blank">
@@ -285,7 +329,7 @@ body{
   </nav>
 </header>
 
-<div class="status-banner open" id="statusBanner" style="max-width:calc(760px - 32px)">
+<div class="status-banner open" id="statusBanner">
   <span class="dot"></span>
   <span id="statusText">جاري تحميل حالة الرواق…</span>
 </div>
@@ -469,9 +513,17 @@ body{
 </main>
 
 <footer class="page-footer">
-  <a href="https://YOUR-USERNAME.github.io/rawaq/">← العودة إلى رواق الأفكار</a>
-  &nbsp;·&nbsp;
-  NICKNAMES BOOK · RAWĀQ AL-AFKĀR · 2024 — 2027
+  <div class="f-row">
+    <a href="https://YOUR-USERNAME.github.io/rawaq/">← العودة إلى رواق الأفكار</a>
+  </div>
+  <div class="f-row">
+    NICKNAMES BOOK · RAWĀQ AL-AFKĀR · 2024 — 2027
+  </div>
+  <div class="f-founders">
+    <span class="f-k">BUILT BY</span>
+    <a href="https://ready404.github.io/Ready-or-Not-/" class="f-brand" rel="noopener">READY OR NOT_</a>
+    <span class="f-sub">FIELD OPERATIONS</span>
+  </div>
 </footer>
 
 <script type="module">
@@ -608,10 +660,34 @@ $('searchBtn').addEventListener('click',doSearch);
 $('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
 
 /* ═══════════ Auth ═══════════ */
+let _redirectPromise = (async () => {
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) console.log('redirect login ok:', result.user.email);
+    return result;
+  } catch (e) {
+    console.error('redirect error:', e);
+    if (e.code === 'auth/unauthorized-domain') {
+      showErr($('authError'), 'الدومين ده مش مضاف في Firebase → Authentication → Settings → Authorized domains.');
+    } else if (e.code && e.code !== 'auth/no-auth-event') {
+      showErr($('authError'), 'فشل إتمام الدخول بعد التحويل: ' + (e.code || e.message));
+    }
+    return null;
+  }
+})();
+
 $('googleBtn').addEventListener('click', async ()=>{
   hideErr($('authError'));
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+  if (isMobile) {
+    try { await signInWithRedirect(auth, provider); return; }
+    catch(e){ showErr($('authError'), 'فشل الدخول: ' + (e.code||e.message)); return; }
+  }
+
   try{
     await signInWithPopup(auth, provider);
   }catch(e){
@@ -627,8 +703,6 @@ $('googleBtn').addEventListener('click', async ()=>{
     showErr($('authError'), msgs[e.code] || ('فشل الدخول: ' + e.message));
   }
 });
-
-getRedirectResult(auth).catch(e=>{ console.warn('redirect result error:', e); });
 
 $('adminToggle').addEventListener('click',()=> $('adminForm').classList.toggle('show'));
 
@@ -655,6 +729,7 @@ $('adminLoginBtn').addEventListener('click', async ()=>{
 });
 
 onAuthStateChanged(auth, async (user)=>{
+  await _redirectPromise;
   try{
     currentUser = user;
     $('userChip').style.display = user ? 'flex' : 'none';
