@@ -456,8 +456,8 @@ body{
           </div>
         </div>
         <div style="margin-top:28px;padding-top:18px;border-top:1px dashed rgba(90,60,30,.4)">
-          <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:8px">حذف لقب من الدفتر</h3>
-          <p class="hint" style="margin-bottom:12px">⚠️ الحذف بيقلّل عداد الأعضاء في الموقع الرئيسي فورًا — الأفضل تغيير الحالة لـ«غادر».</p>
+          <h3 style="font-family:'Aref Ruqaa','Amiri',serif;color:#241a0d;margin-bottom:8px">تعديل لقبي</h3>
+          <p class="hint" style="margin-bottom:12px">تعديل مباشر للقب حسابك.</p>
           <div class="actions-row">
             <button class="btn dark" id="adminEditNickBtn" type="button">تعديل لقبي</button>
           </div>
@@ -496,8 +496,8 @@ const firebaseConfig = {
   measurementId: "G-VWPBW8SBP3"
 };
 
-/* 🔴 ضع إيميل/إيميلات الإدارة هنا — دخول الإيميل+باسورد مسموح لهم فقط */
-const ADMIN_EMAILS = ["admin@example.com"];
+/* 🔴 إيميلات الإدارة — كلها lowercase */
+const ADMIN_EMAILS = ["rewaq_403@gmail.com"];
 
 const SIM_THRESHOLD = 0.70;
 
@@ -616,7 +616,6 @@ $('googleBtn').addEventListener('click', async ()=>{
     await signInWithPopup(auth, provider);
   }catch(e){
     if(e.code==='auth/popup-closed-by-user') return;
-    // fallback: لو البوب أب متحجب، جرّب redirect
     if(e.code==='auth/popup-blocked' || e.code==='auth/cancelled-popup-request' || e.code==='auth/operation-not-supported-in-this-environment'){
       try { await signInWithRedirect(auth, provider); return; } catch(e2){}
     }
@@ -629,24 +628,29 @@ $('googleBtn').addEventListener('click', async ()=>{
   }
 });
 
-// استقبل نتيجة الـ redirect
-getRedirectResult(auth).catch(e=>{
-  console.warn('redirect result error:', e);
-});
+getRedirectResult(auth).catch(e=>{ console.warn('redirect result error:', e); });
 
 $('adminToggle').addEventListener('click',()=> $('adminForm').classList.toggle('show'));
 
 $('adminLoginBtn').addEventListener('click', async ()=>{
   hideErr($('authError'));
-  const email = $('adminEmail').value.trim(), pass = $('adminPass').value;
-  if(!ADMIN_EMAILS.includes(email.toLowerCase())){
+  const email = $('adminEmail').value.trim().toLowerCase();
+  const pass = $('adminPass').value;
+  if(!ADMIN_EMAILS.map(x=>x.toLowerCase()).includes(email)){
     showErr($('authError'),'دخول الإيميل والباسورد للإدارة فقط — الأعضاء بجوجل.');
     return;
   }
   try{
     await signInWithEmailAndPassword(auth, email, pass);
   }catch(e){
-    showErr($('authError'),'بيانات الإدارة غير صحيحة.');
+    const msgs = {
+      'auth/wrong-password':'كلمة السر غلط.',
+      'auth/user-not-found':'مفيش مستخدم بالإيميل ده — ضيفه من Firebase → Authentication → Users.',
+      'auth/operation-not-allowed':'فعّل Email/Password في Firebase → Authentication → Sign-in method.',
+      'auth/too-many-requests':'محاولات كتير — استنى شوية.',
+      'auth/invalid-credential':'بيانات الدخول غلط.',
+    };
+    showErr($('authError'), msgs[e.code] || ('فشل الدخول: ' + e.message));
   }
 });
 
@@ -666,7 +670,6 @@ onAuthStateChanged(auth, async (user)=>{
     $('chipAvatar').src = user.photoURL || '';
     $('chipName').textContent = user.displayName || user.email;
 
-    // قراءة آمنة للمستند
     let snap = null;
     try {
       snap = await getDoc(doc(db,'names',user.uid));
@@ -676,7 +679,7 @@ onAuthStateChanged(auth, async (user)=>{
     userDoc = snap && snap.exists() ? snap.data() : null;
 
     const isAdmin = userDoc?.role === 'admin'
-      || ADMIN_EMAILS.includes((user.email||'').toLowerCase());
+      || ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((user.email||'').toLowerCase());
     $('navAdmin').style.display = isAdmin ? 'inline-flex' : 'none';
 
     if(userDoc){
@@ -704,7 +707,7 @@ $('navAuth').addEventListener('click',()=> currentUser ? show(userDoc?'view-prof
 $('navProfile').addEventListener('click',()=>{ if(userDoc) renderProfile(); show(userDoc?'view-profile':(currentUser?'view-nickname':'view-auth')); });
 $('navAdmin').addEventListener('click',()=> show('view-admin'));
 
-/* ═══════════ Save nickname (with similarity guard) ═══════════ */
+/* ═══════════ Save nickname ═══════════ */
 let pendingSave = null;
 
 async function findSimilar(nick){
@@ -764,7 +767,7 @@ async function commitNickname(nick, note, forced=false){
   try{
     const ref = doc(db,'names',currentUser.uid);
     const isAdmin = userDoc?.role === 'admin'
-      || ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase());
+      || ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((currentUser.email||'').toLowerCase());
 
     const payload = {
       nickname: nick,
@@ -779,14 +782,11 @@ async function commitNickname(nick, note, forced=false){
     };
 
     if(userDoc){
-      // تحديث — بدون تصفير joinedAt
       await updateDoc(ref, payload);
     } else {
-      // إنشاء — مع joinedAt
       await setDoc(ref, { ...payload, joinedAt: serverTimestamp() });
     }
 
-    // حدّث userDoc محليًا
     userDoc = { ...(userDoc || {}), ...payload, nickname: nick, note: note || '' };
     pendingSave = null;
     renderProfile();
@@ -802,7 +802,7 @@ async function commitNickname(nick, note, forced=false){
 /* ═══════════ Profile ═══════════ */
 function renderProfile(){
   if(!currentUser) return;
-  const isAdmin = ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase()) || userDoc?.role==='admin';
+  const isAdmin = ADMIN_EMAILS.map(x=>x.toLowerCase()).includes((currentUser.email||'').toLowerCase()) || userDoc?.role==='admin';
   $('profilePanel').innerHTML = `
     <div class="profile-head">
       <img src="${currentUser.photoURL||''}" alt="">
@@ -972,7 +972,7 @@ $('closeRawaqBtn').addEventListener('click', async ()=>{
   }catch(e){ showErr($('statusOk'),'خطأ: '+e.message); }
 });
 
-/* manual member add (with similarity guard) */
+/* manual member add */
 let pendingManual = null;
 $('manualAddBtn').addEventListener('click', async ()=>{
   hideErr($('manualError')); $('manualSimWarning').classList.remove('show');
