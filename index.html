@@ -476,8 +476,14 @@ body{
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+  getRedirectResult, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc,
+  deleteDoc, addDoc, onSnapshot, serverTimestamp, query, orderBy
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 /* ═══════════ CONFIG ═══════════ */
 const firebaseConfig = {
@@ -501,7 +507,11 @@ const db = getFirestore(app);
 
 /* ═══════════ Helpers ═══════════ */
 const $ = id => document.getElementById(id);
-function show(id){ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); $(id).classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 function toArabic(v){ return String(v).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
 function fmtDate(ts){
   if(!ts) return '—';
@@ -510,8 +520,8 @@ function fmtDate(ts){
 }
 function norm(s){
   return (s||'').toLowerCase()
-    .replace(/[\u064B-\u0652\u0670]/g,'')   // تشكيل
-    .replace(/\u0640/g,'')                    // تطويل
+    .replace(/[\u064B-\u0652\u0670]/g,'')
+    .replace(/\u0640/g,'')
     .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
     .replace(/[^a-z0-9\u0621-\u064a\s]/g,'')
     .replace(/\s+/g,' ').trim();
@@ -539,11 +549,12 @@ function similarity(a,b){
 function showErr(el,msg){ el.textContent=msg; el.classList.add('show'); }
 function hideErr(el){ el.classList.remove('show'); }
 function showOk(el,msg){ el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),4000); }
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ═══════════ State ═══════════ */
 let currentUser = null;
 let userDoc = null;
-let allNicknames = []; // {id, nickname, status}
+let allNicknames = [];
 
 /* ═══════════ Rawaq status (live) ═══════════ */
 onSnapshot(doc(db,'meta','rawaq'), (snap)=>{
@@ -558,7 +569,7 @@ onSnapshot(doc(db,'meta','rawaq'), (snap)=>{
   }
 }, ()=>{ $('statusText').textContent='تعذر تحميل حالة الرواق.'; });
 
-/* ═══════════ Nicknames cache (for similarity + search) ═══════════ */
+/* ═══════════ Nicknames cache ═══════════ */
 function refreshNicknameCache(){
   return getDocs(collection(db,'names')).then(snap=>{
     allNicknames = snap.docs.map(d=>({id:d.id, ...d.data()}));
@@ -592,7 +603,6 @@ async function doSearch(){
     box.innerHTML=`<div class="error-box">حصل خطأ في البحث: ${escapeHtml(e.message)}</div>`;
   }
 }
-function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 $('searchBtn').addEventListener('click',doSearch);
 $('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
@@ -600,14 +610,28 @@ $('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch();
 /* ═══════════ Auth ═══════════ */
 $('googleBtn').addEventListener('click', async ()=>{
   hideErr($('authError'));
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try{
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, provider);
   }catch(e){
     if(e.code==='auth/popup-closed-by-user') return;
-    showErr($('authError'), e.code==='auth/unauthorized-domain'
-      ? 'الدومين ده مش مسجل في Firebase — أضفه من Authentication → Settings → Authorized domains.'
-      : 'فشل تسجيل الدخول: '+e.message);
+    // fallback: لو البوب أب متحجب، جرّب redirect
+    if(e.code==='auth/popup-blocked' || e.code==='auth/cancelled-popup-request' || e.code==='auth/operation-not-supported-in-this-environment'){
+      try { await signInWithRedirect(auth, provider); return; } catch(e2){}
+    }
+    const msgs = {
+      'auth/unauthorized-domain':'الدومين ده مش مضاف في Firebase → Authentication → Settings → Authorized domains.',
+      'auth/operation-not-allowed':'فعّل Google في Firebase → Authentication → Sign-in method.',
+      'auth/invalid-api-key':'الـ apiKey في firebaseConfig غلط.',
+    };
+    showErr($('authError'), msgs[e.code] || ('فشل الدخول: ' + e.message));
   }
+});
+
+// استقبل نتيجة الـ redirect
+getRedirectResult(auth).catch(e=>{
+  console.warn('redirect result error:', e);
 });
 
 $('adminToggle').addEventListener('click',()=> $('adminForm').classList.toggle('show'));
@@ -627,30 +651,50 @@ $('adminLoginBtn').addEventListener('click', async ()=>{
 });
 
 onAuthStateChanged(auth, async (user)=>{
-  currentUser = user;
-  $('userChip').style.display = user ? 'flex' : 'none';
-  $('logoutBtn').style.display = user ? 'inline-flex' : 'none';
-  if(user){
+  try{
+    currentUser = user;
+    $('userChip').style.display = user ? 'flex' : 'none';
+    $('logoutBtn').style.display = user ? 'inline-flex' : 'none';
+    $('navProfile').style.display = user ? 'inline-flex' : 'none';
+
+    if(!user){
+      $('navAdmin').style.display='none';
+      show('view-search');
+      return;
+    }
+
     $('chipAvatar').src = user.photoURL || '';
     $('chipName').textContent = user.displayName || user.email;
-    const snap = await getDoc(doc(db,'names',user.uid));
-    userDoc = snap.exists() ? snap.data() : null;
-    const isAdmin = userDoc?.role === 'admin' || ADMIN_EMAILS.includes((user.email||'').toLowerCase());
+
+    // قراءة آمنة للمستند
+    let snap = null;
+    try {
+      snap = await getDoc(doc(db,'names',user.uid));
+    } catch(e) {
+      console.error('getDoc failed:', e);
+    }
+    userDoc = snap && snap.exists() ? snap.data() : null;
+
+    const isAdmin = userDoc?.role === 'admin'
+      || ADMIN_EMAILS.includes((user.email||'').toLowerCase());
     $('navAdmin').style.display = isAdmin ? 'inline-flex' : 'none';
+
     if(userDoc){
-      await updateDoc(doc(db,'names',user.uid), { lastSeen: serverTimestamp() }).catch(()=>{});
+      updateDoc(doc(db,'names',user.uid), { lastSeen: serverTimestamp() }).catch(()=>{});
       renderProfile();
       show('view-profile');
     } else {
       $('nickUserHead').innerHTML = `
         <img src="${user.photoURL||''}" alt="">
-        <div><div class="p-nick">${escapeHtml(user.displayName||'عضو جديد')}</div>
-        <span class="p-email">${escapeHtml(user.email||'')}</span></div>`;
+        <div>
+          <div class="p-nick">${escapeHtml(user.displayName||'عضو جديد')}</div>
+          <span class="p-email">${escapeHtml(user.email||'')}</span>
+        </div>`;
       show('view-nickname');
     }
-  } else {
-    $('navAdmin').style.display='none';
-    show('view-search');
+  }catch(e){
+    console.error('auth state error:', e);
+    showErr($('authError'), 'خطأ في تحميل الحساب: ' + e.message);
   }
 });
 
@@ -664,7 +708,12 @@ $('navAdmin').addEventListener('click',()=> show('view-admin'));
 let pendingSave = null;
 
 async function findSimilar(nick){
-  await refreshNicknameCache();
+  try{
+    await refreshNicknameCache();
+  }catch(e){
+    console.warn('Similarity check skipped (read denied):', e);
+    return [];
+  }
   return allNicknames
     .map(m => ({...m, sim: similarity(nick, m.nickname)}))
     .filter(m => m.sim >= SIM_THRESHOLD && m.id !== currentUser?.uid)
@@ -679,47 +728,72 @@ $('saveNickBtn').addEventListener('click', async ()=>{
   if(nick.length < 2){ showErr($('nickError'),'اللقب لازم يكون حرفين على الأقل.'); return; }
   if(!currentUser){ showErr($('nickError'),'سجّل دخولك الأول.'); return; }
 
-  const similar = await findSimilar(nick);
-  if(similar.length){
-    $('simList').innerHTML = similar.map(m=>`
-      <div class="sim-item">
-        <span>«${escapeHtml(m.nickname)}» ${m.status==='left'?'(غادر)':''}</span>
-        <span class="sim-pct">${Math.round(m.sim*100)}% تشابه</span>
-      </div>`).join('');
-    $('simWarning').classList.add('show');
-    pendingSave = {nick, note};
-    return;
+  try{
+    const similar = await findSimilar(nick);
+    if(similar.length){
+      $('simList').innerHTML = similar.map(m=>`
+        <div class="sim-item">
+          <span>«${escapeHtml(m.nickname)}» ${m.status==='left'?'(غادر)':''}</span>
+          <span class="sim-pct">${Math.round(m.sim*100)}% تشابه</span>
+        </div>`).join('');
+      $('simWarning').classList.add('show');
+      pendingSave = {nick, note};
+      return;
+    }
+    await commitNickname(nick, note);
+  }catch(e){
+    console.error(e);
+    showErr($('nickError'), 'خطأ: ' + (e.code || e.message));
   }
-  await commitNickname(nick, note);
 });
 
 $('simConfirmBtn').addEventListener('click', async ()=>{
   if(!pendingSave) return;
-  await commitNickname(pendingSave.nick, pendingSave.note, true);
+  try{
+    await commitNickname(pendingSave.nick, pendingSave.note, true);
+  }catch(e){
+    console.error(e);
+    showErr($('nickError'), 'خطأ: ' + (e.code || e.message));
+  }
 });
 
 async function commitNickname(nick, note, forced=false){
+  if(!currentUser) return;
   const btn = $('saveNickBtn');
   btn.disabled = true; btn.textContent='جاري الحفظ…';
   try{
-    await setDoc(doc(db,'names',currentUser.uid), {
+    const ref = doc(db,'names',currentUser.uid);
+    const isAdmin = userDoc?.role === 'admin'
+      || ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase());
+
+    const payload = {
       nickname: nick,
       note: note || '',
       email: currentUser.email || '',
       displayName: currentUser.displayName || '',
       photoURL: currentUser.photoURL || '',
-      joinedAt: serverTimestamp(),
       lastSeen: serverTimestamp(),
-      role: ADMIN_EMAILS.includes((currentUser.email||'').toLowerCase()) ? 'admin' : 'member',
+      role: isAdmin ? 'admin' : 'member',
       status: 'active',
       source: forced ? 'google-confirmed-similar' : 'google',
-      ...(userDoc?.role==='admin' ? {role:'admin'} : {})
-    });
-    userDoc = {nickname:nick, note};
+    };
+
+    if(userDoc){
+      // تحديث — بدون تصفير joinedAt
+      await updateDoc(ref, payload);
+    } else {
+      // إنشاء — مع joinedAt
+      await setDoc(ref, { ...payload, joinedAt: serverTimestamp() });
+    }
+
+    // حدّث userDoc محليًا
+    userDoc = { ...(userDoc || {}), ...payload, nickname: nick, note: note || '' };
+    pendingSave = null;
     renderProfile();
     show('view-profile');
   }catch(e){
-    showErr($('nickError'),'حصل خطأ في الحفظ: '+e.message);
+    console.error(e);
+    showErr($('nickError'), 'حصل خطأ في الحفظ: ' + (e.code || e.message));
   }finally{
     btn.disabled=false; btn.textContent='سجّل لقبي في الدفتر';
   }
@@ -886,12 +960,16 @@ $('scanDupsBtn').addEventListener('click', ()=>{
 
 /* settings: open/close rawaq */
 $('openRawaqBtn').addEventListener('click', async ()=>{
-  await setDoc(doc(db,'meta','rawaq'), {open:true, updatedAt:serverTimestamp(), by:currentUser?.email});
-  showOk($('statusOk'),'الرواق اتفتح — البانر اتحدث في كل الصفحات 🟢');
+  try{
+    await setDoc(doc(db,'meta','rawaq'), {open:true, updatedAt:serverTimestamp(), by:currentUser?.email});
+    showOk($('statusOk'),'الرواق اتفتح — البانر اتحدث في كل الصفحات 🟢');
+  }catch(e){ showErr($('statusOk'),'خطأ: '+e.message); }
 });
 $('closeRawaqBtn').addEventListener('click', async ()=>{
-  await setDoc(doc(db,'meta','rawaq'), {open:false, closedAt:serverTimestamp(), by:currentUser?.email});
-  showOk($('statusOk'),'الرواق اتقفل — الدفتر والعداد شغالين 🔴');
+  try{
+    await setDoc(doc(db,'meta','rawaq'), {open:false, closedAt:serverTimestamp(), by:currentUser?.email});
+    showOk($('statusOk'),'الرواق اتقفل — الدفتر والعداد شغالين 🔴');
+  }catch(e){ showErr($('statusOk'),'خطأ: '+e.message); }
 });
 
 /* manual member add (with similarity guard) */
@@ -900,7 +978,12 @@ $('manualAddBtn').addEventListener('click', async ()=>{
   hideErr($('manualError')); $('manualSimWarning').classList.remove('show');
   const nick = $('manualNick').value.trim();
   if(nick.length<2){ showErr($('manualError'),'اللقب قصير جدًا.'); return; }
-  const sims = allNicknames.filter(m=>similarity(nick,m.nickname)>=SIM_THRESHOLD);
+  let sims = [];
+  try{
+    await refreshNicknameCache();
+    sims = allNicknames.filter(m=>similarity(nick,m.nickname)>=SIM_THRESHOLD);
+  }catch(e){ console.warn('similarity skipped:', e); }
+
   if(sims.length){
     $('manualSimList').innerHTML = sims.map(m=>`
       <div class="sim-item"><span>«${escapeHtml(m.nickname)}»</span>
@@ -930,11 +1013,24 @@ async function commitManual(nick){
   }catch(e){ showErr($('manualError'),'خطأ: '+e.message); }
 }
 
+/* admin edit own nickname */
+$('adminEditNickBtn').addEventListener('click', ()=>{
+  if(userDoc){
+    $('nickInput').value = userDoc.nickname || '';
+    $('noteInput').value = userDoc.note || '';
+    $('nickUserHead').innerHTML = `
+      <img src="${currentUser?.photoURL||''}" alt="">
+      <div><div class="p-nick">${escapeHtml(currentUser?.displayName||'')}</div>
+      <span class="p-email">تعديل السجل</span></div>`;
+    show('view-nickname');
+  }
+});
+
 /* refresh admin when opened */
 $('navAdmin').addEventListener('click', loadAdmin);
 
 /* initial */
-refreshNicknameCache();
+refreshNicknameCache().catch(()=>{});
 </script>
 </body>
 </html>
